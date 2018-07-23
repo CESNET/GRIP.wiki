@@ -39,7 +39,7 @@ Run RabbitMQ:
 
     /sbin/service rabbitmq-server start
 
-Enable `rabbitmq_management` plugin:
+Enable _rabbitmq_management_ plugin:
 
     rabbitmq-plugins enable rabbitmq_management
 
@@ -47,7 +47,7 @@ Download RabbitMQ Admin Management Command Line Tool:
 
     wget http://{hostname}:15672/cli/rabbitmqadmin
 
-RabbitMQ Admin will be triggered off like Python script: python rabbitmqadmin.
+RabbitMQ Admin will be triggered off like Python script: `python rabbitmqadmin`.
 Install Python pika module:
 
     pip install pika
@@ -114,7 +114,7 @@ Reread and update new config files in Supervisor:
 REST API
 --------
 
-There have to be installed a web server with enabled WSGI. This manual continue with case of Apache web server with mod_wsgi module installed on server.
+There have to be installed a web server with enabled **WSGI**. This manual continue with case of **Apache** web server with _mod_wsgi_ module installed on server.
 Copy file `grip.conf` into directory `/etc/httpd/conf.d/`:
 
     cp grip.conf /etc/httpd/conf.d/
