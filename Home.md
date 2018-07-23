@@ -22,3 +22,9 @@ Using such a system would play a role in cleaning network traffc, in Scrubbing C
 The goal is to find some patterns of botnets behavior and make rules to find all members of botnets.
 
 The main problem is to verify that the found group is really botnet.
+
+
+NOTICE
+------
+
+Information in Wiki pages are about system solution in production state. Information about testing solution are in page [https://github.com/CESNET/GRIP/wiki/Testing](Testing).
