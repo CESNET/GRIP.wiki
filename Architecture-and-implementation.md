@@ -12,9 +12,9 @@ System was designed for connecting multiple source of data. The Warden system is
 
 System uses multitreading and queue of requests. This ensure the handling of multiple requests at same time and with different duration of processing, also the handling of multiple query from multiple source and the handling requests from multiple sources. 
 
-The core of system (backend) contains Celery service. Celery is task manager - it makes tasks from requests and it processing the tasks. Celery is connected to message broker, so it imidietly knows there is a new task.
+The core of system (**backend**) contains Celery service. Celery is task manager - it makes tasks from requests and it processing the tasks. Celery is connected to message broker, so it imidietly knows there is a new task.
 
-System uses REST API (frontend) to send information about result - response with found group/IP addresses.
+System uses REST API (**frontend**) to send information about result - response with found group/IP addresses.
 
 
 IMPLEMENTATION
