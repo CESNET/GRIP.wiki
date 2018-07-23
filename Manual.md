@@ -19,7 +19,7 @@ Run supervisor:
 
     /bin/supervisord
 
-Copy file _supervisor_grip_celery.ini_ to config directory `/etc/supervisord.d/`:
+Copy file `supervisor_grip_celery.ini` to config directory `/etc/supervisord.d/`:
 
     cp supervisor_grip_celery.ini /etc/supervisord.d/
 
@@ -28,70 +28,98 @@ RabbitMQ
 --------
 
 Install Erlang:
-	yum install erlang
+
+    yum install erlang
+
 Install RabbitMQ:
-	yum install rabbitmq-server
+
+    yum install rabbitmq-server
+
 Run RabbitMQ:
-	/sbin/service rabbitmq-server start
-Enable 'rabbitmq_management' plugin:
-	rabbitmq-plugins enable rabbitmq_management
+
+    /sbin/service rabbitmq-server start
+
+Enable `rabbitmq_management` plugin:
+
+    rabbitmq-plugins enable rabbitmq_management
+
 Download RabbitMQ Admin Management Command Line Tool:
-	wget http://{hostname}:15672/cli/rabbitmqadmin
+
+    wget http://{hostname}:15672/cli/rabbitmqadmin
+
 RabbitMQ Admin will be triggered off like Python script: python rabbitmqadmin.
 Install Python pika module:
-	pip install pika
+
+    pip install pika
 
 
 Celery
 ------
 
 Install Celery:
-	pip install celery
-Copy files 'celeries.py', 'tasks.py', 'grouping.py', 'DBcache.py' a 'listIps.py' into arbitrary directory. You need to overwrite the path to directory in file '/etc/supervisord.d/supervisor_grip_celery.ini'.
+
+    pip install celery
+
+Copy files `celeries.py`, `tasks.py`, `grouping.py`, `DBcache.py` a `listIps.py` into arbitrary directory. You need to overwrite the path to directory in file `/etc/supervisord.d/supervisor_grip_celery.ini`.
 
 
 Neo4j
 -----
 
 Install Neo4j:
-	wget http://debian.neo4j.org/neotechnology.gpg.key
-	rpm --import neotechnology.gpg.key
-	cat <<EOF> /etc/yum.repos.d/neo4j.repo
-	[neo4j]
-	name=Neo4j Yum Repo
-	baseurl=http://yum.neo4j.org/stable
-	enabled=1
-	gpgcheck=1
-	EOF
-	yum install neo4j
+
+    wget http://debian.neo4j.org/neotechnology.gpg.key
+    rpm --import neotechnology.gpg.key
+    cat <<EOF> /etc/yum.repos.d/neo4j.repo
+    [neo4j]
+    name=Neo4j Yum Repo
+    baseurl=http://yum.neo4j.org/stable
+    enabled=1
+    gpgcheck=1
+    EOF
+    yum install neo4j
+
 Run Neo4j:
-	systemctl enable neo4j
-	/usr/share/neo4j/bin/neo4j start
-Install Python neo4j-driver module:
-	pip install neo4j-driver
-You can work with database in command line with cypher-shell (default login is neo4j/neo4j):
-	cypher-shell
+
+    systemctl enable neo4j
+    /usr/share/neo4j/bin/neo4j start
+
+Install Python _neo4j-driver_ module:
+
+    pip install neo4j-driver
+
+You can work with database in command line with _cypher-shell_ (default login is neo4j/neo4j):
+
+    cypher-shell
+
 Create new user for Neo4j after login to cypher-shell:
-	CALL dbms.security.createUser(’name’, ’password’, false);
+
+    CALL dbms.security.createUser(’name’, ’password’, false);
 
 
 Interaction of all components
 -----------------------------
 
-Create an exchange 'celery' of type 'direct' and create a queue 'celery' in RabbitMQ:
-	python rabbitmqadmin declare exchange name=celery type=direct
-	python rabbitmqadmin declare queue name=celery durable=true
+Create an exchange _celery_ of type _direct_ and create a queue _celery_ in RabbitMQ:
+
+    python rabbitmqadmin declare exchange name=celery type=direct
+    python rabbitmqadmin declare queue name=celery durable=true
+
 Reread and update new config files in Supervisor:
-	supervisorctl reread
-	supervisorctl update
+
+    supervisorctl reread
+    supervisorctl update
 
 
 REST API
 --------
 
 There have to be installed a web server with enabled WSGI. This manual continue with case of Apache web server with mod_wsgi module installed on server.
-Copy file 'grip.conf' into directory '/etc/httpd/conf.d/:
-	cp grip.conf /etc/httpd/conf.d/
-Copy files 'web.py', 'wsgi.py' and directories 'templates' and 'static' into any directory. Rewrite the path to this directory in file '/etc/httpd/conf.d/grip.conf'. 
+Copy file `grip.conf` into directory `/etc/httpd/conf.d/`:
+
+    cp grip.conf /etc/httpd/conf.d/
+
+Copy files `web.py`, `wsgi.py` and directories `templates` and `static` into any directory. Rewrite the path to this directory in file `/etc/httpd/conf.d/grip.conf`. 
 Restart configuration of Apache:
-	/sbin/service httpd reload
+
+    /sbin/service httpd reload
