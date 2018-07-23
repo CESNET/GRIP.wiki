@@ -8,12 +8,19 @@ Supervisor
 ----------
 
 Install python-setuptools:
+
     `pip install setuptools`
+
 Install supervisor:
+
     `easy_install supervisor`
+
 Run supervisor:
+
     `/bin/supervisord`
+
 Copy file _supervisor_grip_celery.ini_ to config directory _/etc/supervisord.d/_:
+
     `cp supervisor_grip_celery.ini /etc/supervisord.d/`
 
 
