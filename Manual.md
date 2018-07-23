@@ -9,7 +9,7 @@ Supervisor
 
 Install python-setuptools:
 
-    `pip install setuptools`
+    pip install setuptools
 
 Install supervisor:
 
