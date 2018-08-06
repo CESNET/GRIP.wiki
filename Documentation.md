@@ -87,28 +87,22 @@ Process of Celery application are started with Supervisor with command
 
     celery worker -A tasks --loglevel=INFO
 
-which run 1 main process of Celery and 8 worker processes. Main process  Celery worker proces zpracovává jemu pridelené úlohy podle pravidel
-sepsaných v souboru tasks.py. Aby jednotlivé worker procesy nezpracovávaly
-10http://www.celeryproject.org/
-38
-7.4. Neo4j
-stejné úlohy, používá Celery víceprocesové zpracování, který predá jednu úlohu
-bezpecne pouze jednomu procesu.
-Celery vyžaduje rešení, které mu bude predávat úlohy a které pak zpetne
-prijme výsledky zpracování úloh. Takovým rešením je obecne message broker.
-Celery podporuje príjem zpráv z více typu message brokers, byl vybrán
-RabbitMQ.
+which run 1 main process of Celery and 8 worker processes. Main process divide tasks into non-working workers, then worker process task according to rules in `tasks.py`. Celery use multiprocessing. 
+
 V souboru tasks.py jsou definovány funkce, které budou zpracovávat príchozí
 zprávy. Tyto funkce jsou oznaceny @app.task, to znamená, že jsou soucástí
 Celery rešení. Celé oznacení vypadá následovne:
-@app.task(serializer=’json’, name=’add’)
+
+    @app.task(serializer=’json’, name=’add’)
+
 Funkce ctou zprávy ve formátu JSON. Každá funkce dostane jen zprávu
 s oznacením dané funkce, tím je zajišteno, že funkce bude umet zpracovat
 zprávu. Tento soubor importuje soubor celeries.py, který obsahuje definování
 aplikace Celery, tedy název (pouze oznacení) a spojení s message broker
 instancí vcetne spojení s message broker instancí pro vracení výsledku.
 Celery aplikace byla spuštena následujícím príkazem:
-app = Celery(’celery’,
-backend=’amqp://localhost:5672’,
-broker=’amqp://localhost:5672’)
-app.start()
+
+    app = Celery(’celery’,
+                 backend=’amqp://localhost:5672’,
+                 broker=’amqp://localhost:5672’)
+    app.start()
