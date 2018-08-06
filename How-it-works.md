@@ -33,5 +33,41 @@ which sent the request. If the GRIP system is not completed successfully, system
 FIND TASK
 ---------
 
+The processes of finding an IP address or group are performed by the same principle over the REST API. The diagram of this solution is in Figure 7.5. The advantage of this solution is the ease of execution of the request. The request in this case comes from the localhost - the NERD system. The Apache web server detects that the request is sent to the endpoint of the GRIP system. According to wsgi.py, it is redirected to the web.py file where it finds endpoint definitions. Starts a feature for a given endpoint. The function calls Neo4j to find the desired entities. The database returns the result in the Python dictionary. The result of the JSON format is returned as a Response object with the header content_type = 'application/json' - the answer is readable as JSON format. If during testing it turns out that multi-threaded processing to handle NERD requests is not enough, a process-n attribute can be added to the flask definition, where n is a number greater than 1. This causes multiple application processes to run. the GRIP system is ready to use the solution using the RabbitMQ queue. The difference is that the request is labeled as find_ip or find_group in the queue depending on whether it is searching for a list of groups according to the specified IP address or a list of IP addresses according to the specified group. The database searches for entities and returns the result of the Celery to worker, which puts it in the back queue set in the Celery. For each returned result, a new queue is created with the same name as the request ID, so the sender of the request will always find the correct answer to your request. The queue will be erased after a certain time. This solution has the advantage that requests can wait in the queue when the server loads.
+
 DELETE OLD TASKS
 ----------------
+
+Records are erased every 14 days. Therefore, it makes sense to have the scheduler called by cron.
+
+A record is defined in the cron table, which determines the execution of the script every even week. The script sends the request to the queue the same as when sending a request to add a record. This request will be marked as an update.
+
+The request through the Celery worker process gets to the Neo4j database, where deleting old records wil be executed. The schema of the data deletion algorithm is in scheme 7.6. The database returns no result.
+
+
+ALGORITHM OF GROUPING
+---------------------
+
+At the beginning, the algorithm detects whether the record contains one of the ignored categories. In Chapter 5 it was decided to ignore the following categories:
+
+• Other
+• Suspicious.TOR
+• Test
+
+At the same time, the algorithm detects whether the record contains a minimum number of attributes. The following attributes are considered as minimum attributes:
+
+* Source
+* Target
+* Category
+* Description
+* EventTime
+* CeaseTime
+* DetectTime
+
+If the record does not contain these attributes, it is ignored because it does not contain enough information to basic record distinguish.
+If the record contains all the necessary attributes and appropriate categories, it will go into the next phase of the algorithm. The algorithm connects to the NERD database where all event logs are stored. This database asks for all 1 hour old entries listed in the DetectTime attribute. Sends a query to the database:
+    SELECT idea
+    FROM events
+    WHERE detecttime> (now () at time zone 'utc')-interval '1 hour'
+    ORDER BY detecttime DESC;
+The algorithm retrieves messages in a JSON format that stores the dictionary type in the field. This field is then searched.
