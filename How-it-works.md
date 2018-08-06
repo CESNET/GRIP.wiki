@@ -66,8 +66,10 @@ At the same time, the algorithm detects whether the record contains a minimum nu
 
 If the record does not contain these attributes, it is ignored because it does not contain enough information to basic record distinguish.
 If the record contains all the necessary attributes and appropriate categories, it will go into the next phase of the algorithm. The algorithm connects to the NERD database where all event logs are stored. This database asks for all 1 hour old entries listed in the DetectTime attribute. Sends a query to the database:
+
     SELECT idea
     FROM events
     WHERE detecttime> (now () at time zone 'utc')-interval '1 hour'
     ORDER BY detecttime DESC;
+
 The algorithm retrieves messages in a JSON format that stores the dictionary type in the field. This field is then searched.
