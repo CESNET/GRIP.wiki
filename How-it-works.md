@@ -67,13 +67,13 @@ At the beginning, the algorithm detects whether the record contains one of the i
 
 At the same time, the algorithm detects whether the record contains a minimum number of attributes. The following attributes are considered as minimum attributes:
 
-* *Source*
-* *Target*
-* *Category*
-* *Description*
-* *EventTime*
-* *CeaseTime*
-* *DetectTime*
+* Source
+* Target
+* Category
+* Description
+* EventTime
+* CeaseTime
+* DetectTime
 
 If the record does not contain these attributes, it is ignored because it does not contain enough information to basic record distinguish.
 If the record contains all the necessary attributes and appropriate categories, it will go into the next phase of the algorithm. The algorithm connects to the NERD database where all event logs are stored. This database asks for all 1 hour old entries listed in the *DetectTime* attribute. Sends a query to the database:
@@ -83,4 +83,26 @@ If the record contains all the necessary attributes and appropriate categories, 
     WHERE detecttime> (now () at time zone 'utc')-interval '1 hour'
     ORDER BY detecttime DESC;
 
-The algorithm retrieves messages in a JSON format that stores the dictionary type in the field. This field is then searched.
+The algorithm retrieves messages in a JSON format that stores the dictionary type in the field. This field is then searched. 
+
+The algorithm will then go to the section where it scans the records of the selected categories and finds out if any other record does not match the currently checked record - it searches for the ideal match. Conformity conditions are set so that at least half of the IP addresses of the *Source* and *Target* of the checked record attributes must match the IP addresses in the same attributes in another record. This part of the algorithm is performed only on the records with the categories that were the result of the analysis. Only with these categories is the likelihood that this algorithm will be similar to another record. These are the categories:
+
+• *Anomaly.Traffic*
+• *Attempt.Exploit*
+• *Attempt.Login*
+• *Availability.DDoS*
+• *Recon.Scanning*
+
+Next part of the algorithm is divided into smaller cases. These cases are implemented for different categories. Records of different categories are thus processed in a different way, which will ensure more accurate results. 
+
+The algorithm allows you to view the similarity of records for the different categories of records. This is a pair of categories that make sense to look for their context. A typical example is the combination of *Recon.Scanning* and *Attemp.Login*, when the attacker first scans the network, looking for vulnerabilities. Then they try to log in to the system using the vulnerability found. 
+
+A similar combination of categories that can be related is the pair of *Recon.Scanning* and *Attempt.Exploit* when the attacker scans the network and looks for vulnerabilities that they will then try to use for malicious activity. *Attempt.Exploit* often marks an attempt to control the system or install unwanted software. 
+
+The other two are *Recon.Scanning* and *Intrusion.Botnet*. This sequence of events indicates that the attacker first scanned the network and looked for vulnerabilities, found vulnerabilities, used it, and successfully compromised the system, in which case the system became part of the botnet. 
+
+These pairs are checked for the existence of at least one IP address in the *Source* and *Target* attributes. Next, the name of the *Node* attribute, which marks the name of the detector that detected the event, is checked. The algorithm thus requires both records from the pair to be detected by the same detector. 
+
+The algorithm then contains other parts of the code that search for records of specified categories and look for the similarity typical of these categories. 
+
+By dividing the algorithm into smaller parts, it may happen for some categories of records that they will result in several groups for different reasons. The algorithm returns all groups. The algorithm at the end returns a dictionary field where each dictionary represents one group. Each group contains an IP address field and the reason these IP addresses have been merged. The resulting field is the entry to a function adding a record to the Neo4j database.
