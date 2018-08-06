@@ -87,11 +87,11 @@ The algorithm retrieves messages in a JSON format that stores the dictionary typ
 
 The algorithm will then go to the section where it scans the records of the selected categories and finds out if any other record does not match the currently checked record - it searches for the ideal match. Conformity conditions are set so that at least half of the IP addresses of the *Source* and *Target* of the checked record attributes must match the IP addresses in the same attributes in another record. This part of the algorithm is performed only on the records with the categories that were the result of the analysis. Only with these categories is the likelihood that this algorithm will be similar to another record. These are the categories:
 
-• *Anomaly.Traffic*
-• *Attempt.Exploit*
-• *Attempt.Login*
-• *Availability.DDoS*
-• *Recon.Scanning*
+* *Anomaly.Traffic*
+* *Attempt.Exploit*
+* *Attempt.Login*
+* *Availability.DDoS*
+* *Recon.Scanning*
 
 Next part of the algorithm is divided into smaller cases. These cases are implemented for different categories. Records of different categories are thus processed in a different way, which will ensure more accurate results. 
 
