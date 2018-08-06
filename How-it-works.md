@@ -61,9 +61,9 @@ ALGORITHM OF GROUPING
 
 At the beginning, the algorithm detects whether the record contains one of the ignored categories. In Chapter 5 it was decided to ignore the following categories:
 
-• *Other*
-• *Suspicious.TOR*
-• *Test*
+* *Other*
+* *Suspicious.TOR*
+* *Test*
 
 At the same time, the algorithm detects whether the record contains a minimum number of attributes. The following attributes are considered as minimum attributes:
 
