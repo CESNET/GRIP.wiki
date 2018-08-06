@@ -6,7 +6,7 @@ ADD TASK
 
 The process of adding a record requires a queue, a worker and a database to store record. Picture 5 shows the scheme for adding a record. 
 
-In first step the request to add a security event record comes. This request comes from Warden or other source. Request is inserted into the RabbitMQ service into exchange *celery* with routing key *celery*. It is labeled with the UUID, **add** type of request and its message is readable in the JSON format. The message is a record of events in the format IDEA, so the message must be slightly modified to be later legible for the Neo4j graph database. The *createNode* function that transforms messages, is in the tasks.py file. The graph database can not insert the dictionary data type as the value of the key node, so all the values ​​with list of dictionaries type are rewritten. An example of an attribute transformation is given below. Attribute *Source*:
+In first step the request to add a security event record comes. This request comes from Warden or other source. Request is inserted into the RabbitMQ service into exchange *celery* with routing key *celery*. It is labeled with the UUID, **add** type of request and its message is readable in the JSON format. The message is a record of events in the format IDEA, so the message must be slightly modified to be later legible for the Neo4j graph database. The *createNode* function that transforms messages, is in the `tasks.py` file. The graph database can not insert the dictionary data type as the value of the key node, so all the values ​​with list of dictionaries type are rewritten. An example of an attribute transformation is given below. Attribute *Source*:
 
     "Source": [
         {
