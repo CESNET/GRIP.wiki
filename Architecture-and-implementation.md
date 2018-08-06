@@ -1,5 +1,5 @@
-GRIP
-====
+ARCHITECTURE AND IMPLEMENTATION
+===============================
 
 ARCHITECTURE
 ------------
