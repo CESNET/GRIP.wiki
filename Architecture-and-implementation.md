@@ -5,8 +5,11 @@ ARCHITECTURE
 ------------
 
 GRIP system was designed as central modul with internal storage and part for comunication with other systems. See picture 1.
+![Pic. 1: Design](https://github.com/CESNET/GRIP/blob/master/doc/navrh_en.png)
 
-The GRIP system was especially designed to handle multiple requests with different durations at a time, and quickly accessed the database of linked records. In the picture you see system architecture. The system consists of a queue of requests, there was used message broker RabbitMQ, backend that handles requests by using Celery, frontend with a web framework Python Flask for creating REST API, and graph database Neo4j. See picture 2 and 3.
+The GRIP system was especially designed to handle multiple requests with different durations at a time, and quickly accessed the database of linked records. In the picture you see system architecture. The system consists of a queue of requests, there was used message broker RabbitMQ, backend that handles requests by using Celery, frontend with a web framework Python Flask for creating REST API, and graph database Neo4j. See picture 2.
+
+![Pic. 2: Architecture](https://github.com/CESNET/GRIP/blob/master/doc/architecture.png)
 
 System was designed for connecting multiple source of data. The Warden system is currently the only source of data, in future we connect other systems and modules.
 
@@ -20,7 +23,9 @@ System uses REST API (**frontend**) to send information about result - response 
 IMPLEMENTATION
 --------------
 
-The diagram of all components is shown in picture 4. 
+The diagram of all components is shown in picture 3. 
+
+![Pic. 3: Diagram of components](https://github.com/CESNET/GRIP/blob/master/doc/all.png)
 
 ### Supervisor
 
