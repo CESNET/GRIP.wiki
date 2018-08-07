@@ -24,6 +24,9 @@ The goal is to find some patterns of botnets behavior and make rules to find all
 The main problem is to verify that the found group is really botnet.
 
 
+![Pic. 1: Motivation](https://github.com/CESNET/GRIP/blob/master/doc/motivace2.png)
+
+
 NOTICE
 ------
 
