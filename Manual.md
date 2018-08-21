@@ -15,9 +15,13 @@ Install supervisor:
 
     easy_install supervisor
 
+Save configuration file
+
+    echo_supervisord_conf > /etc/supervisord.conf
+
 Run supervisor:
 
-    /bin/supervisord
+    /bin/supervisord -c /etc/supervisord.conf
 
 Copy file `supervisor_grip_celery.ini` to config directory `/etc/supervisord.d/`:
 
