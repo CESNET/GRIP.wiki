@@ -52,9 +52,14 @@ Celery application is running as Supervisor process.
 Celery can process multiple type of requests. For every type of request it has function which handle request and process request according to its type. 
 
 
+### PostgreSQL
+
+PostgreSQL database was added because of faster processing of result groups. Database is just for internal purpose and do not store result groups.
+
+
 ### Neo4j
 
-Neo4j is graph database. In our solution it makes connected storage of data made of nodes Ip, Note and Group. 
+Neo4j is graph database. In our solution it makes connected storage of data made of nodes Ip, Note and Group. Database store result groups.
 
 
 ### Flask
