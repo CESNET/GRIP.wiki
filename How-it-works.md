@@ -6,7 +6,7 @@ ADD TASK
 
 The process of adding a record requires a queue, a worker and a database to store record. Picture 5 shows the scheme for adding a record. 
 
-In first step the request to add a security event record comes. This request comes from Warden or other source. Request is inserted into the RabbitMQ service into exchange *celery* with routing key *celery*. It is labeled with the UUID, **add** type of request and its message is readable in the JSON format. The message is a record of events in the format IDEA, so the message must be slightly modified to be later legible for the Neo4j graph database. The *createNode* function that transforms messages, is in the `tasks.py` file. The graph database can not insert the dictionary data type as the value of the key node, so all the values ​​with list of dictionaries type are rewritten. An example of an attribute transformation is given below. Attribute *Source*:
+In first step the request to add a security event record comes. This request comes from Warden or other source. Request is inserted into the RabbitMQ service into exchange *celery* with routing key *celery*. It is labeled with the UUID, **add** type of request and its message is readable in the JSON format. The message is a record of events in the format IDEA, so the message must be slightly modified to be later legible for the Neo4j graph database. The *create_node* function that transforms messages, is in the `create_node_from_idea.py` file. The graph database can not insert the dictionary data type as the value of the key node, so all the values ​​with list of dictionaries type are rewritten. An example of an attribute transformation is given below. Attribute *Source*:
 
     "Source": [
         {
@@ -22,9 +22,15 @@ was rewritten into two attributes:
 
 RabbitMQ sends a request using the routing key to the correct queue *celery*. Here the request is waiting until someone picks up.
 
-The Celery service is attached to the celery queue, when in queue appears any message, it take it and give it to one of the free work processes - workers. The working process works with `tasks.py`, `celeries.py`, `grouping.py` and `listIps.py`. In the `tasks.py` file, it selects a function labeled as a function for message processing, Celery worker selects one whose name is the same as the type of request in RabbitMQ - **add**. Performs an add function to check if the message contains all mandatory attributes and sells a list of IP addresses that are in the *Source* attribute to Neo4j graphs. This creates a group of IP addresses, which are in one event and therefore logically related. In addition it starts a function which looks for similarities in records and IP addresses in time (more about the algorithm in section Algorithm). The result re-sends to the Neo4j database.
+The Celery service is attached to the celery queue, when in queue appears any message, it take it and give it to one of the free work processes - workers. The working process works with `tasks.py`, `celery_app.py`, `neo4j_db.py`, with scripts for importing into PostgreSQL database `import_history.py`, `import_main.py` and `import_uniq_ip.py`, with scripts for grouping `grouping_once.py`, `grouping_port_23.py` and `grouping_real_time.py` and with helping scripts `create_node_from_idea.py` and `list_ip_addr.py`. 
 
-The last step in the schema is the work of graph databases Neo4j. Function, which add or modify data in the database, are in the `tasks.py` file. The algorithm searches the database for the existing IP addresses. If the IP address exists in the database, another event is added to it or have merged with other IP addresses. If the IP address does not exist in the database, adds a new Ip node, adds an event and joins it to correct groups. 
+In the `tasks.py` file, it selects a function labeled as a function for message processing, Celery worker selects one whose name is the same as the type of request in RabbitMQ - **add**. Performs an add function. It check if the message contains all mandatory attributes, than it gets all source address from message. 
+
+Next step is to import message into PostgreSQL tables - with importing scripts `import_history.py`, `import_main.py` and `import_uniq_ip.py`. This is made because of faster processing of data. In tables message is appropriately divided into columns, so the lines are fast to read and each tables is design for searching another type of group.
+
+After importing there is a grouping stage. Application use only script `grouping_real_time.py`, other scripts `grouping_once.py` and `grouping_port_23.py` are use once in a time by crontab. Function search in tables by its own rules which looks for similarities in records and IP addresses in time and return found group/s.
+
+The last step in the schema is the work of graph databases Neo4j. Function, which add or modify data in the database, are in the `neo4j_db.py` file. The algorithm searches the database for the existing IP addresses. If the IP address exists in the database, another event is added to it or have merged with other IP addresses. If the IP address does not exist in the database, adds a new Ip node, adds an event and joins it to correct groups. 
 
 This is the process of adding the recording. There is no need to send a response to the system,
 which sent the request. If the GRIP system is not completed successfully, system GRIP could accept additional requirements that have already been processed and could have been somehow connected to an unsuccessfully processed request. Waiting for successful completion would slow down the whole process.
@@ -59,11 +65,13 @@ The request through the Celery worker process gets to the Neo4j database, where 
 ALGORITHM OF GROUPING
 ---------------------
 
-At the beginning, the algorithm detects whether the record contains one of the ignored categories. In Chapter 5 it was decided to ignore the following categories:
+At the beginning, the algorithm detects whether the record contains one of the ignored categories. It was decided to ignore the following categories:
 
+* *Availability.Sabotage*
+* *Availability.Outage*
 * *Other*
 * *Suspicious.TOR*
-* *Test*
+* *Vulnerable*
 
 At the same time, the algorithm detects whether the record contains a minimum number of attributes. The following attributes are considered as minimum attributes:
 
@@ -74,24 +82,13 @@ At the same time, the algorithm detects whether the record contains a minimum nu
 * EventTime
 * CeaseTime
 * DetectTime
+* Node
 
 If the record does not contain these attributes, it is ignored because it does not contain enough information to basic record distinguish.
-If the record contains all the necessary attributes and appropriate categories, it will go into the next phase of the algorithm. The algorithm connects to the NERD database where all event logs are stored. This database asks for all 1 hour old entries listed in the *DetectTime* attribute. Sends a query to the database:
 
-    SELECT idea
-    FROM events
-    WHERE detecttime> (now () at time zone 'utc')-interval '1 hour'
-    ORDER BY detecttime DESC;
+If the record contains all the necessary attributes and appropriate categories, it will go into the next phase of the algorithm - importing into PostgreSQL and grouping. 
 
-The algorithm retrieves messages in a JSON format that stores the dictionary type in the field. This field is then searched. 
-
-The algorithm will then go to the section where it scans the records of the selected categories and finds out if any other record does not match the currently checked record - it searches for the ideal match. Conformity conditions are set so that at least half of the IP addresses of the *Source* and *Target* of the checked record attributes must match the IP addresses in the same attributes in another record. This part of the algorithm is performed only on the records with the categories that were the result of the analysis. Only with these categories is the likelihood that this algorithm will be similar to another record. These are the categories:
-
-* *Anomaly.Traffic*
-* *Attempt.Exploit*
-* *Attempt.Login*
-* *Availability.DDoS*
-* *Recon.Scanning*
+After importing into PostgreSQL database the algorithm will then go to the grouping section and starts with first rule where it scans the records of the same category, same target ports and same target addresses and finds out if any other record does not match the currently checked record - it searches for the ideal match. 
 
 Next part of the algorithm is divided into smaller cases. These cases are implemented for different categories. Records of different categories are thus processed in a different way, which will ensure more accurate results. 
 
@@ -101,8 +98,8 @@ A similar combination of categories that can be related is the pair of *Recon.Sc
 
 The other two are *Recon.Scanning* and *Intrusion.Botnet*. This sequence of events indicates that the attacker first scanned the network and looked for vulnerabilities, found vulnerabilities, used it, and successfully compromised the system, in which case the system became part of the botnet. 
 
-These pairs are checked for the existence of at least one IP address in the *Source* and *Target* attributes. Next, the name of the *Node* attribute, which marks the name of the detector that detected the event, is checked. The algorithm thus requires both records from the pair to be detected by the same detector. 
+These pairs are checked for the existence of at least one IP address in *Target* attributes. 
 
-The algorithm then contains other parts of the code that search for records of specified categories and look for the similarity typical of these categories. 
+The algorithm then continnues to search for similarities in history messages. 
 
 By dividing the algorithm into smaller parts, it may happen for some categories of records that they will result in several groups for different reasons. The algorithm returns all groups. The algorithm at the end returns a dictionary field where each dictionary represents one group. Each group contains an IP address field and the reason these IP addresses have been merged. The resulting field is the entry to a function adding a record to the Neo4j database.
