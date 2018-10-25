@@ -83,6 +83,14 @@ Celery application is run by command:
     app.start()
 
 
+POSTGRESQL
+----------
+
+PostgreSQL database was install just for internal purpose. It holds data from incoming messages and searching is provided in these tables.
+
+In database there are 4 tables: _actual_, _history_, _uniq_ip_ and _features_.
+
+
 NEO4J
 -----
 
