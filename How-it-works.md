@@ -1,6 +1,9 @@
 HOW IT WORKS
 ============
 
+Scheme of GRIP work:
+![Pic. 1: Scheme of GRIP](https://github.com/CESNET/GRIP/blob/master/doc/scheme.png)
+
 ADD TASK
 --------
 
