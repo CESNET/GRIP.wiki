@@ -23,9 +23,10 @@ Run supervisor:
 
     /bin/supervisord -c /etc/supervisord.conf
 
-Copy file `supervisor_grip_celery.ini` to config directory `/etc/supervisord.d/`:
+Copy files `supervisor_celery.ini` and `supervisor_nerd2grip.ini` to config directory `/etc/supervisord.d/`:
 
-    cp supervisor_grip_celery.ini /etc/supervisord.d/
+    cp supervisor_celery.ini /etc/supervisord.d/
+    cp supervisor_nerd2grip.ini /etc/supervisord.d/
 
 
 RabbitMQ
@@ -64,7 +65,18 @@ Install Celery:
 
     pip install celery
 
-Copy files `celeries.py`, `tasks.py`, `grouping.py`, `DBcache.py` a `listIps.py` into arbitrary directory. You need to overwrite the path to directory in file `/etc/supervisord.d/supervisor_grip_celery.ini`.
+Copy files `celery_app.py`, `tasks.py`, `neo4j_db.py` a `settings.py` into arbitrary directory. You need to overwrite the path to directory in file `/etc/supervisord.d/supervisor_celery.ini`. (You should copy other files `grouping_once.py`, `grouping_port_23.py`, `grouping_real_time.py`, `import_history.py`, `import_main.py`, `import_uniq_ip.py`, `list_ip_addr.py` and `create_node_from_idea.py` into same directory or you must change path in `tasks.py` file which import these files.)
+
+
+PostgreSQL
+----------
+
+Install PostgreSQL:
+
+    yum install postgresql
+
+Create database _grip_ and set privileges for user.
+Run script `initial_table_create.py` which create all needed tables and functions.
 
 
 Neo4j
@@ -123,7 +135,7 @@ Copy file `grip.conf` into directory `/etc/httpd/conf.d/`:
 
     cp grip.conf /etc/httpd/conf.d/
 
-Copy files `web.py`, `wsgi.py` and directories `templates` and `static` into any directory. Rewrite the path to this directory in file `/etc/httpd/conf.d/grip.conf`. 
+Copy files `web.py` and `wsgi.py` into any directory. Rewrite the path to this directory in file `/etc/httpd/conf.d/grip.conf`. 
 Restart configuration of Apache:
 
     /sbin/service httpd reload
